@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Định vị Mộ</title>
+    <style>
+        body { font-family: sans-serif; text-align: center; padding: 20px; }
+        #status { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 8px; background: #eee; }
+        input { width: 80%; padding: 10px; margin-bottom: 10px; }
+        button { padding: 15px 30px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <h2 id="id-display">Đang kiểm tra ID...</h2>
+    
+    <div id="status">
+        <p>Bước 1: Nhấn nút bên dưới để xác định vị trí</p>
+        <button onclick="getLocation()">XÁC ĐỊNH VỊ TRÍ (GPS)</button>
+    </div>
+
+    <div id="input-section" style="display:none;">
+        <p>Bước 2: Nhập tên và lưu</p>
+        <input type="text" id="nameInput" placeholder="Nhập tên người quá cố">
+        <br>
+        <button style="background: #28a745;" onclick="saveData()">LƯU VÀO HỆ THỐNG</button>
+    </div>
+
+    <script>
+        let lat = null, lng = null;
+        const urlParams = new URLSearchParams(window.location.search);
+        const graveId = urlParams.get('id');
+
+        // Hiển thị ID
+        document.getElementById('id-display').innerHTML = graveId ? "Mã mộ: " + graveId : "Lỗi: Link thiếu ID!";
+
+        function getLocation() {
+            document.getElementById('status').innerHTML = "Đang kết nối vệ tinh...";
+            
+            navigator.geolocation.getCurrentPosition(function(position) {
+                lat = position.coords.latitude;
+                lng = position.coords.longitude;
+                document.getElementById('status').innerHTML = "<b>Vị trí đã sẵn sàng!</b><br>Tọa độ: " + lat.toFixed(6) + ", " + lng.toFixed(6);
+                document.getElementById('status').style.background = "#d4edda";
+                document.getElementById('input-section').style.display = "block"; // Hiện phần nhập tên
+            }, function(error) {
+                let msg = "Lỗi GPS: ";
+                if(error.code == 1) msg += "Bạn đã từ chối cấp quyền.";
+                else if(error.code == 2) msg += "Không thể xác định vị trí.";
+                else msg += "Hết thời gian chờ.";
+                document.getElementById('status').innerHTML = "<b style='color:red'>" + msg + "</b><br>Hãy bật GPS máy và cấp quyền cho trình duyệt.";
+            }, { enableHighAccuracy: true, timeout: 10000 });
+        }
+
+        function saveData() {
+            const name = document.getElementById('nameInput').value;
+            const scriptURL = 'https://script.google.com/macros/s/AKfycby39YfX6UMrusxZ9DMWZt6CyOgA3QT5vL6KZpGsW3JN4svLHcKC7KRFuWVBbHE-Oaqt5A/exec'; 
+
+            if (!lat || !name) { alert("Thiếu thông tin!"); return; }
+
+            // Gửi dữ liệu bằng thẻ Image (Chắc chắn nhất)
+            var img = new Image();
+            img.src = scriptURL + "?id=" + encodeURIComponent(graveId) + "&name=" + encodeURIComponent(name) + "&lat=" + lat + "&lng=" + lng;
+            
+            alert("Đã lưu thành công!");
+            location.reload(); 
+        }
+    </script>
+</body>
+</html>
+
